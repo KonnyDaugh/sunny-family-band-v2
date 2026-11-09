@@ -10,6 +10,7 @@ import BookingProvider from "@/components/booking/BookingProvider";
 import Contacts from "@/components/sections/Contacts";
 import Footer from "@/components/layout/Footer";
 import Gallery from "@/components/sections/Gallery";
+import BackToTop from "@/components/ui/BackToTop";
 import type { Locale } from "@/i18n/locales";
 
 export default function SitePage({ locale }: { locale: Locale }) {
@@ -30,6 +31,7 @@ export default function SitePage({ locale }: { locale: Locale }) {
         <Contacts locale={locale} />
       </main>
       <Footer locale={locale} />
+      <BackToTop locale={locale} />
     </>
   );
 }

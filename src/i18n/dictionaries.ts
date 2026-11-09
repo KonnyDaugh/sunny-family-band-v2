@@ -122,6 +122,7 @@ type Dictionary = {
     location: string;
     copyright: (year: number) => string;
   };
+  backToTop: string;
 };
 
 export const dictionaries: Record<Locale, Dictionary> = {
@@ -315,6 +316,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       location: "Split, Croatia",
       copyright: (year) => `© ${year}`,
     },
+    backToTop: "Back to top",
   },
   hr: {
     header: {
@@ -521,5 +523,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
       location: "Split, Hrvatska",
       copyright: (year) => `© ${year}`,
     },
+    backToTop: "Povratak na vrh",
   },
 };
