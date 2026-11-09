@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Container from "@/components/ui/Container";
 import SunIcon from "@/components/ui/SunIcon";
 import type { BandEvent } from "@/data/events";
+import { getUpcomingEvents } from "@/data/upcoming-events";
 import { dictionaries } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/locales";
 
@@ -23,10 +24,9 @@ export default function NextPerformance({
     const updateNow = () => setNow(Date.now());
     updateNow();
 
-    const nextStart = events
-      .map((event) => Date.parse(event.startsAt))
-      .filter((timestamp) => Number.isFinite(timestamp) && timestamp > Date.now())
-      .sort((a, b) => a - b)[0];
+    const nextEvent = getUpcomingEvents(events, Date.now())[0];
+    const nextStart =
+      nextEvent === undefined ? undefined : Date.parse(nextEvent.startsAt);
 
     const timeoutId =
       nextStart === undefined
@@ -58,15 +58,7 @@ export default function NextPerformance({
   const upcomingEvents =
     now === null
       ? []
-      : events
-          .filter((event) => {
-            const timestamp = Date.parse(event.startsAt);
-            return Number.isFinite(timestamp) && timestamp > now;
-          })
-          .sort(
-            (a, b) =>
-              Date.parse(a.startsAt) - Date.parse(b.startsAt),
-          );
+      : getUpcomingEvents(events, now);
 
   return (
     <section id="live" className="py-12 lg:py-16">
