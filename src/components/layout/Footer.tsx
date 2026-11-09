@@ -1,7 +1,10 @@
 import Container from "@/components/ui/Container";
+import { dictionaries } from "@/i18n/dictionaries";
+import type { Locale } from "@/i18n/locales";
 
-export default function Footer() {
+export default function Footer({ locale }: { locale: Locale }) {
   const currentYear = new Date().getFullYear();
+  const text = dictionaries[locale].footer;
 
   return (
     <footer className="border-t border-border py-8">
@@ -12,7 +15,7 @@ export default function Footer() {
           </p>
 
           <p>
-            Split, Croatia · © {currentYear}
+            {text.location} · {text.copyright(currentYear)}
           </p>
         </div>
       </Container>

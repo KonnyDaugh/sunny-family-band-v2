@@ -1,7 +1,11 @@
 import Image from "next/image";
 import Container from "@/components/ui/Container";
+import { dictionaries } from "@/i18n/dictionaries";
+import type { Locale } from "@/i18n/locales";
 
-export default function OurFamily() {
+export default function OurFamily({ locale }: { locale: Locale }) {
+  const text = dictionaries[locale].family;
+
   return (
     <section
       id="family"
@@ -13,7 +17,7 @@ export default function OurFamily() {
           <div className="overflow-hidden rounded-2xl">
             <Image
               src="/images/our-family.jpg"
-              alt="The four members of Sunny Family Band laughing together, with three holding the fourth"
+              alt={text.imageAlt}
               width={1448}
               height={1086}
               sizes="(min-width: 1152px) 520px, (min-width: 1024px) 46vw, 100vw"
@@ -23,28 +27,20 @@ export default function OurFamily() {
 
           <div>
             <p className="text-xs uppercase tracking-[0.2em]">
-              Our family
+              {text.eyebrow}
             </p>
 
             <h2
               id="family-heading"
               className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl"
             >
-              Four musicians. One family.
+              {text.heading}
             </h2>
 
             <div className="mt-6 space-y-5 leading-relaxed">
-              <p>
-                We started as a duo—Natalia and Oleg. In late 2022, our daughters joined us: Daria was eleven, and Maria just nine. We wanted a richer sound and to move beyond backing tracks—to make the music ourselves, together.
-              </p>
-
-              <p>
-                Over time, we found our sound as a family. With Natalia on vocals and keys, Oleg on guitar, Daria on saxophone and Maria on trumpet, we each bring something of our own. Our keyboard parts combine bass lines in the left hand with accompaniment in the right, while the saxophone and trumpet take centre stage.
-              </p>
-
-              <p>
-                Playing together gives us more than music. On stage, we listen to one another, find the same rhythm and share the moment. That connection follows us home—and it’s what we love sharing with our audience.
-              </p>
+              {text.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
             </div>
           </div>
         </div>

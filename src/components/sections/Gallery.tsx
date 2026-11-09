@@ -7,30 +7,33 @@ import Container from "@/components/ui/Container";
 import VideoPlayer from "@/components/ui/VideoPlayer";
 import { featuredVideo } from "@/data/video";
 import { galleryPhotos } from "@/data/gallery";
+import { dictionaries } from "@/i18n/dictionaries";
+import type { Locale } from "@/i18n/locales";
 
 type GalleryMode = "photos" | "videos";
 
-export default function Gallery() {
+export default function Gallery({ locale }: { locale: Locale }) {
   const [mode, setMode] = useState<GalleryMode>("photos");
+  const text = dictionaries[locale].gallery;
 
   return (
     <section id="gallery" className="py-12 lg:py-16">
       <Container>
         <p className="text-xs uppercase tracking-[0.2em]">
-          Moments with us
+          {text.eyebrow}
         </p>
 
         <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-          See Sunny Family Band in action.
+          {text.heading}
         </h2>
 
         <p className="mt-4 max-w-2xl text-lg">
-          A little glimpse of our performances, rehearsals and musical moments.
+          {text.description}
         </p>
 
         <div
           role="group"
-          aria-label="Choose gallery type"
+          aria-label={text.modeLabel}
           className="mt-6 flex gap-3"
         >
           <button
@@ -43,7 +46,7 @@ export default function Gallery() {
                 : "border-border hover:border-primary hover:text-primary"
             }`}
           >
-            Photos
+            {text.photosButton}
           </button>
 
           <button
@@ -56,7 +59,7 @@ export default function Gallery() {
                 : "border-border hover:border-primary hover:text-primary"
             }`}
           >
-            Videos
+            {text.videosButton}
           </button>
         </div>
 
@@ -70,7 +73,7 @@ export default function Gallery() {
                     >
                     <Image
                         src={photo.src}
-                        alt={photo.alt}
+                        alt={text.photoAlts[photo.id] ?? photo.alt}
                         width={1200}
                         height={800}
                         className="aspect-4/3 w-full object-cover"
@@ -82,8 +85,10 @@ export default function Gallery() {
             <div className="max-w-3xl">
               <VideoPlayer
                 youtubeId={featuredVideo.youtubeId}
-                title={featuredVideo.title}
+                title={text.videoTitle}
                 poster={featuredVideo.poster}
+                playVideoLabel={text.playVideoLabel}
+                watchVideoLabel={text.watchVideoLabel}
               />
             </div>
           )}

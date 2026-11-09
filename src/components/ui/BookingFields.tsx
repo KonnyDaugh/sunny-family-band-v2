@@ -2,18 +2,22 @@
 
 import { programs } from "@/data/programs";
 import { useBooking } from "@/components/booking/BookingProvider";
+import { dictionaries } from "@/i18n/dictionaries";
+import type { Locale } from "@/i18n/locales";
 
 const fieldClassName =
   "mt-2 w-full rounded-lg border border-border bg-background px-4 py-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
-export default function BookingFields() {
+export default function BookingFields({ locale }: { locale: Locale }) {
   const { selectedProgram, selectProgram } = useBooking();
+  const text = dictionaries[locale].booking;
+  const programText = dictionaries[locale].programs.items;
 
   return (
     <div className="grid gap-5 sm:grid-cols-2">
         <div hidden aria-hidden="true">
             <label htmlFor="booking-website">
-                Leave this field empty
+                {text.fields.website}
             </label>
 
             <input
@@ -26,7 +30,7 @@ export default function BookingFields() {
         </div>
       <div>
         <label htmlFor="booking-name" className="text-sm font-semibold">
-          Your name *
+          {text.fields.name}
         </label>
 
         <input
@@ -42,7 +46,7 @@ export default function BookingFields() {
 
       <div>
         <label htmlFor="booking-email" className="text-sm font-semibold">
-          Email *
+          {text.fields.email}
         </label>
 
         <input
@@ -58,7 +62,7 @@ export default function BookingFields() {
 
       <div>
         <label htmlFor="booking-date" className="text-sm font-semibold">
-          Event date
+          {text.fields.date}
         </label>
 
         <input
@@ -71,7 +75,7 @@ export default function BookingFields() {
 
       <div>
         <label htmlFor="booking-location" className="text-sm font-semibold">
-          Venue or city
+          {text.fields.location}
         </label>
 
         <input
@@ -85,7 +89,7 @@ export default function BookingFields() {
 
       <div className="sm:col-span-2">
         <label htmlFor="booking-program" className="text-sm font-semibold">
-          Performance format
+          {text.fields.program}
         </label>
 
         <select
@@ -95,11 +99,11 @@ export default function BookingFields() {
           onChange={(event) => selectProgram(event.target.value)}
           className={fieldClassName}
         >
-          <option value="">Help me choose</option>
+          <option value="">{text.placeholders.chooseProgram}</option>
 
           {programs.map((program) => (
             <option key={program.id} value={program.id}>
-              {program.title}
+              {programText[program.id].title}
             </option>
           ))}
         </select>
@@ -107,7 +111,7 @@ export default function BookingFields() {
 
       <div className="sm:col-span-2">
         <label htmlFor="booking-message" className="text-sm font-semibold">
-          Tell us about your event
+          {text.fields.message}
         </label>
 
         <textarea
@@ -115,7 +119,7 @@ export default function BookingFields() {
           name="message"
           rows={5}
           maxLength={3000}
-          placeholder="The occasion, your guests and the atmosphere you have in mind…"
+          placeholder={text.placeholders.message}
           className={`${fieldClassName} resize-y`}
         />
       </div>

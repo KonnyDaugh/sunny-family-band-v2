@@ -1,5 +1,7 @@
+export type ProgramId = "full-band" | "solo-saxophone" | "lounge-vocals";
+
 export type Program = {
-  id: string;
+  id: ProgramId;
   title: string;
   description: string;
   lineup: string;

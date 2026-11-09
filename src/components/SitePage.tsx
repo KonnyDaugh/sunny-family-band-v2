@@ -13,27 +13,23 @@ import Gallery from "@/components/sections/Gallery";
 import type { Locale } from "@/i18n/locales";
 
 export default function SitePage({ locale }: { locale: Locale }) {
-  const nextEvent = events[0];
-
   return (
     <>
       <Header locale={locale} />
 
       <main className="flex-1">
-        <Hero />
-        {nextEvent && (
-          <NextPerformance event={nextEvent} />
-        )}
-        <Music />
+        <Hero locale={locale} />
+        <NextPerformance events={events} locale={locale} />
+        <Music locale={locale} />
         <BookingProvider>
-          <Programs />
-          <OurFamily />
-          <Gallery />
-          <Booking />
+          <Programs locale={locale} />
+          <OurFamily locale={locale} />
+          <Gallery locale={locale} />
+          <Booking locale={locale} />
         </BookingProvider>
-        <Contacts />
+        <Contacts locale={locale} />
       </main>
-      <Footer />
+      <Footer locale={locale} />
     </>
   );
 }

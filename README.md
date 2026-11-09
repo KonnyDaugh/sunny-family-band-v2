@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sunny Family Band
 
-## Getting Started
+Static-exported Next.js site for Sunny Family Band, with English (`/`) and
+Croatian (`/hr/`) pages and a PHP booking endpoint.
 
-First, run the development server:
+## Local development
+
+Install the existing npm dependencies, then run the frontend:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) or
+[http://localhost:3000/hr/](http://localhost:3000/hr/).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The PHP endpoint can be run separately with PHP 8.3 or later:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+php -S 127.0.0.1:8000 -t server/public
+```
 
-## Learn More
+This serves the endpoint at `http://127.0.0.1:8000/booking.php`. The endpoint
+loads its private dependencies and mail configuration from `server/`, so set up
+the local PHP configuration and writable rate-limit storage before testing it.
+Do not commit SMTP credentials.
 
-To learn more about Next.js, take a look at the following resources:
+The frontend submits to `/api/booking.php`. The Next.js development server no
+longer proxies that URL; static exports do not support rewrites. To test the
+form end to end locally, use a local Apache/Nginx virtual host or another
+same-origin reverse proxy that serves the frontend on port 3000 and forwards
+`/api/booking.php` to `http://127.0.0.1:8000/booking.php`. Calling the PHP
+endpoint directly is also possible, but a separate port is a different browser
+origin and does not by itself integrate with the form.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Build and static hosting
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Build the static site with:
 
-## Deploy on Vercel
+```bash
+npm run build
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Next.js writes the export to `out/`. Upload the **contents** of that directory
+to the public document root. The root route is generated at `/`; the Croatian
+route is generated at `/hr/`. Configure the web server to serve each directory's
+`index.html` when a route ends in `/`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Deploy the PHP endpoint separately at `/api/booking.php`. Keep the rest of the
+PHP application, Composer dependencies, mail configuration, and rate-limit
+storage outside the public document root. The endpoint expects its private
+application directory at the path derived by `server/public/booking.php`;
+ensure the hosting layout matches that expectation and the storage directory
+is writable by PHP. Do not upload the whole `server/` directory into the public
+root.

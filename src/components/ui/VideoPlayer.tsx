@@ -7,6 +7,8 @@ type VideoPlayerProps = {
   youtubeId: string;
   title: string;
   poster: string;
+  playVideoLabel: string;
+  watchVideoLabel: string;
   onActivate?: () => void;
 };
 
@@ -14,6 +16,8 @@ export default function VideoPlayer({
   youtubeId,
   title,
   poster,
+  playVideoLabel,
+  watchVideoLabel,
   onActivate,
 }: VideoPlayerProps) {
   const [isLoaded, setIsLoaded] = useState(false);
@@ -36,7 +40,7 @@ export default function VideoPlayer({
             onActivate?.();
             setIsLoaded(true);
             }}
-          aria-label={`Play video: ${title}`}
+          aria-label={playVideoLabel}
           className="group absolute inset-0 h-full w-full cursor-pointer focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-sunshine"
         >
           <Image
@@ -59,7 +63,7 @@ export default function VideoPlayer({
           </span>
 
           <span className="absolute bottom-4 left-4 font-semibold text-white">
-            Watch us live
+            {watchVideoLabel}
           </span>
         </button>
       )}
