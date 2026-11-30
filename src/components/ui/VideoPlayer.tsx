@@ -89,7 +89,7 @@ export default function VideoPlayer({
   }, [isLoaded, youtubeId, title]);
 
   return (
-    <div className="relative aspect-video min-h-200px overflow-hidden rounded-xl bg-foreground">
+    <div className="relative aspect-video min-h-[200px] overflow-hidden rounded-xl bg-foreground">
       {isLoaded ? (
         <div ref={containerRef} className="absolute inset-0" />
       ) : (

@@ -42,6 +42,22 @@ Build the static site with:
 npm run build
 ```
 
+The npm `postbuild` step removes `.DS_Store` files from the export, including
+nested asset directories. Use `npm run build` so this cleanup runs before
+uploading the generated files.
+
+Preview the completed export locally using the existing PHP installation:
+
+```bash
+npm start
+```
+
+Open `http://127.0.0.1:3000/` or `http://127.0.0.1:3000/hr/`.
+This command serves `out/` with PHP's development server; it does not start
+Next.js or provide `/api/booking.php`. Booking integration still requires the
+same-origin setup described above. Use Apache/Nginx or your hosting provider's
+web server for production, rather than PHP's development server.
+
 Next.js writes the export to `out/`. Upload the **contents** of that directory
 to the public document root. The root route is generated at `/`; the Croatian
 route is generated at `/hr/`. Configure the web server to serve each directory's
