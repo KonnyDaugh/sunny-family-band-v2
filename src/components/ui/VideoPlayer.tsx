@@ -1,7 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { activateMediaSource, registerMediaSource } from "./media-playback";
+import {
+  connectYouTubePlayer,
+  loadYouTubeAPI,
+  type YouTubePlayer,
+} from "./youtube-api";
 
 type VideoPlayerProps = {
   youtubeId: string;
@@ -21,22 +27,77 @@ export default function VideoPlayer({
   onActivate,
 }: VideoPlayerProps) {
   const [isLoaded, setIsLoaded] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const playerRef = useRef<YouTubePlayer | null>(null);
+  const autoplayRef = useRef(false);
+  const sourceRef = useRef({
+    pause: () => {
+      autoplayRef.current = false;
+      playerRef.current?.pauseVideo();
+    },
+  });
+
+  useEffect(() => registerMediaSource(sourceRef.current), []);
+
+  useEffect(() => {
+    if (!isLoaded || !containerRef.current) return;
+
+    const container = containerRef.current;
+    const source = sourceRef.current;
+    let disposed = false;
+    let disconnect: (() => void) | undefined;
+
+    loadYouTubeAPI().then((api) => {
+      if (disposed) return;
+
+      const iframe = document.createElement("iframe");
+      const parameters = new URLSearchParams({
+        enablejsapi: "1",
+        playsinline: "1",
+        origin: window.location.origin,
+      });
+      iframe.src = `https://www.youtube.com/embed/${youtubeId}?${parameters}`;
+      iframe.title = title;
+      iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      iframe.className = "absolute inset-0 h-full w-full border-0";
+      container.appendChild(iframe);
+
+      disconnect = connectYouTubePlayer(
+        api,
+        iframe,
+        (target) => {
+          playerRef.current = target;
+          if (autoplayRef.current) target.playVideo();
+        },
+        () => activateMediaSource(source),
+      );
+    }).catch(() => {
+      if (!disposed) {
+        autoplayRef.current = false;
+        setIsLoaded(false);
+      }
+    });
+
+    return () => {
+      disposed = true;
+      playerRef.current = null;
+      disconnect?.();
+      container.replaceChildren();
+    };
+  }, [isLoaded, youtubeId, title]);
 
   return (
     <div className="relative aspect-video min-h-200px overflow-hidden rounded-xl bg-foreground">
       {isLoaded ? (
-        <iframe
-          src={`https://www.youtube.com/embed/${youtubeId}?autoplay=1&playsinline=1`}
-          title={title}
-          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-          allowFullScreen
-          referrerPolicy="strict-origin-when-cross-origin"
-          className="absolute inset-0 h-full w-full border-0"
-        />
+        <div ref={containerRef} className="absolute inset-0" />
       ) : (
         <button
           type="button"
           onClick={() => {
+            autoplayRef.current = true;
+            activateMediaSource(sourceRef.current);
             onActivate?.();
             setIsLoaded(true);
             }}

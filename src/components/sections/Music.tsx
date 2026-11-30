@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import Container from "@/components/ui/Container";
 import { tracks, type MusicMood } from "@/data/tracks";
@@ -8,37 +8,50 @@ import { featuredVideo } from "@/data/video";
 import Image from "next/image";
 import { dictionaries } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/locales";
+import {
+  pauseAllAudioTracks,
+  registerAudioTrack,
+} from "@/components/sections/music-audio";
+import { activateMediaSource } from "@/components/ui/media-playback";
 
 type MoodFilter = MusicMood | "all";
 
 const moodFilters: MoodFilter[] = ["all", "relax", "swing", "dance"];
 
 export default function Music({ locale }: { locale: Locale }) {
-  const activeAudioRef = useRef<HTMLAudioElement | null>(null);
+  const audioTracksRef = useRef(new Set<HTMLAudioElement>());
   const text = dictionaries[locale].music;
 
+  const registerAudio = useCallback((audio: HTMLAudioElement | null) => {
+    if (audio) {
+      return registerAudioTrack(audioTracksRef.current, audio);
+    }
+  }, []);
+
   function handlePlay(audio: HTMLAudioElement) {
-    const previousAudio = activeAudioRef.current;
+    activateMediaSource(audio);
+  }
 
-    if (previousAudio && previousAudio !== audio) {
-        previousAudio.pause();
-    }
+  useEffect(
+    () => () => {
+      pauseAllAudioTracks(audioTracksRef.current);
+      audioTracksRef.current.clear();
+    },
+    [],
+  );
 
-    activeAudioRef.current = audio;
-    }
+  const [selectedMood, setSelectedMood] = useState<MoodFilter>("all");
 
-    const [selectedMood, setSelectedMood] = useState<MoodFilter>("all");
+  const visibleTracks =
+    selectedMood === "all"
+      ? tracks
+      : tracks.filter((track) => track.mood === selectedMood);
 
-const visibleTracks =
-  selectedMood === "all"
-    ? tracks
-    : tracks.filter((track) => track.mood === selectedMood);
+  function handleMoodChange(mood: MoodFilter) {
+    pauseAllAudioTracks(audioTracksRef.current);
+    setSelectedMood(mood);
+  }
 
-    function handleMoodChange(mood: MoodFilter) {
-        activeAudioRef.current?.pause();
-        activeAudioRef.current = null;
-        setSelectedMood(mood);
-    }
   return (
     <section id="music" className="py-12 lg:py-16">
       <Container>
@@ -59,7 +72,7 @@ const visibleTracks =
               type="button"
               aria-pressed={selectedMood === mood}
               onClick={() => handleMoodChange(mood)}
-              className={`rounded-full border px-5 py-2 text-sm font-medium transition-colors ${
+              className={`touch-manipulation rounded-full border px-5 py-2 text-sm font-medium transition-colors ${
                 selectedMood === mood
                   ? "border-primary bg-primary text-white"
                   : "border-border text-foreground hover:border-primary hover:text-primary"
@@ -94,10 +107,14 @@ const visibleTracks =
                   </h3>
 
                   <audio
+                    ref={registerAudio}
                     controls
                     preload="none"
                     aria-labelledby={`track-${track.id}`}
                     onPlay={(event) => handlePlay(event.currentTarget)}
+                    onEnded={() => {
+                      pauseAllAudioTracks(audioTracksRef.current);
+                    }}
                     className="w-full sm:w-80"
                   >
                     <source src={track.src} type="audio/mpeg" />
