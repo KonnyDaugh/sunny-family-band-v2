@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "postbuild": "node scripts/clean-export.mjs",
+    "start": "php -S 127.0.0.1:3000 -t out",
     "lint": "eslint",
     "test": "vitest run"
   },
