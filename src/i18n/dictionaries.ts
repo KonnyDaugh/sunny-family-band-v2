@@ -2,6 +2,11 @@ import type { Locale } from "./locales";
 import type { ProgramId } from "@/data/programs";
 
 type Dictionary = {
+  metadata: {
+    title: string;
+    description: string;
+    imageAlt: string;
+  };
   header: {
     location: string;
     navigationLabel: string;
@@ -127,6 +132,12 @@ type Dictionary = {
 
 export const dictionaries: Record<Locale, Dictionary> = {
   en: {
+    metadata: {
+      title: "Sunny Family Band | Live Music in Split, Croatia",
+      description:
+        "Live jazz, swing and pop music for weddings, private events and celebrations in Split, Croatia.",
+      imageAlt: "Sunny Family Band performing together",
+    },
     header: {
       location: "Split, Croatia",
       navigationLabel: "Main navigation",
@@ -319,6 +330,12 @@ export const dictionaries: Record<Locale, Dictionary> = {
     backToTop: "Back to top",
   },
   hr: {
+    metadata: {
+      title: "Sunny Family Band | Glazba uživo u Splitu",
+      description:
+        "Jazz, swing i pop glazba uživo za vjenčanja, privatne događaje i proslave u Splitu.",
+      imageAlt: "Sunny Family Band tijekom nastupa uživo",
+    },
     header: {
       location: "Split, Hrvatska",
       navigationLabel: "Glavna navigacija",
