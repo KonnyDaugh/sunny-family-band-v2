@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 $privateDir = PHP_SAPI === 'cli-server'
     ? dirname(__DIR__)
-    : dirname(__DIR__, 3) . '/sunny-band-private';
+    : dirname(__DIR__, 2) . '/sunny-band-private';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
