@@ -20,6 +20,7 @@ function sendBookingEmail(array $booking): void
     $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
     $mail->Port = $config['smtp_port'];
     $mail->Timeout = 20;
+    $mail->getSMTPInstance()->Timelimit = 20;
     $mail->CharSet = 'UTF-8';
 
     $mail->setFrom(

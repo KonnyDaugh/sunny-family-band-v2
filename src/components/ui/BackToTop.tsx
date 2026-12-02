@@ -16,7 +16,18 @@ export default function BackToTop({ locale }: { locale: Locale }) {
     updateVisibility();
     window.addEventListener("scroll", updateVisibility, { passive: true });
 
-    return () => window.removeEventListener("scroll", updateVisibility);
+    window.visualViewport?.addEventListener("scroll", updateVisibility, {
+      passive: true,
+    });
+    window.visualViewport?.addEventListener("resize", updateVisibility, {
+      passive: true,
+    });
+
+    return () => {
+      window.removeEventListener("scroll", updateVisibility);
+      window.visualViewport?.removeEventListener("scroll", updateVisibility);
+      window.visualViewport?.removeEventListener("resize", updateVisibility);
+    };
   }, []);
 
   return (
@@ -33,7 +44,7 @@ export default function BackToTop({ locale }: { locale: Locale }) {
           behavior: prefersReducedMotion ? "instant" : "smooth",
         });
       }}
-      className={`fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-white shadow-lg transition-[opacity,transform,background-color] duration-200 hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:right-6 sm:bottom-6 ${
+      className={`fixed right-[calc(1rem+env(safe-area-inset-right,0px))] bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-50 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-white shadow-lg transition-[opacity,transform,background-color] duration-200 hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:right-6 sm:bottom-6 ${
         isVisible
           ? "translate-y-0 opacity-100"
           : "pointer-events-none translate-y-2 opacity-0"

@@ -2,7 +2,7 @@
 
 import Container from "@/components/ui/Container";
 import BookingFields from "@/components/ui/BookingFields";
-import { useRef, useState, type SubmitEvent } from "react";
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { useBooking } from "@/components/booking/BookingProvider";
 import { dictionaries } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/locales";
@@ -20,10 +20,17 @@ export default function Booking({ locale }: { locale: Locale }) {
   const { selectProgram } = useBooking();
   const text = dictionaries[locale].booking;
   const sendingRef = useRef(false);
+  const messageRef = useRef<HTMLParagraphElement>(null);
   const [status, setStatus] = useState<
     "idle" | "sending" | "success" | "error"
   >("idle");
   const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    if (status === "success" || status === "error") {
+      messageRef.current?.focus();
+    }
+  }, [message, status]);
 
   function getServerError(serverMessage: unknown): string {
     if (typeof serverMessage !== "string") {
@@ -82,10 +89,14 @@ export default function Booking({ locale }: { locale: Locale }) {
     setStatus("sending");
     setMessage(text.sending);
 
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 60_000);
+
     try {
       const response = await fetch("/api/booking.php", {
         method: "POST",
         body: formData,
+        signal: controller.signal,
       });
 
       const result: unknown = await response.json();
@@ -109,6 +120,7 @@ export default function Booking({ locale }: { locale: Locale }) {
       setStatus("error");
       setMessage(text.networkError);
     } finally {
+      window.clearTimeout(timeout);
       sendingRef.current = false;
     }
   }
@@ -172,12 +184,20 @@ export default function Booking({ locale }: { locale: Locale }) {
             </button>
 
             <p
-            role={status === "error" ? "alert" : "status"}
-            aria-live={status === "error" ? "assertive" : "polite"}
-            aria-atomic="true"
-            className={`mt-3 text-sm ${
-                status === "error" ? "text-red-700" : "text-foreground"
-            }`}
+              ref={messageRef}
+              tabIndex={status === "success" || status === "error" ? -1 : undefined}
+              role={status === "error" ? "alert" : "status"}
+              aria-live={status === "error" ? "assertive" : "polite"}
+              aria-atomic="true"
+              className={`mt-3 rounded-lg text-sm ${
+                message
+                  ? status === "error"
+                    ? "border border-red-300 bg-red-50 px-4 py-3 text-red-800"
+                    : status === "success"
+                      ? "border border-primary/30 bg-sunshine/20 px-4 py-3 text-foreground"
+                      : "text-foreground"
+                  : ""
+              }`}
             >
               {message}
             </p>
