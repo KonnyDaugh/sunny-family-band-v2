@@ -107,37 +107,42 @@ into `out/images/`, but the page requests only the optimized version.
 
 ### PHP placement (required separately from `out/`)
 
-Use the following layout, replacing `ACCOUNT` and `public_html` with the
-hosting account path and the actual document-root directory name:
+The production hosting layout, as displayed in FileZilla, is:
 
 ```text
-/home/ACCOUNT/
-├── public_html/                    # document root of the production domain
-│   ├── ...all contents of out/...
-│   └── api/
-│       └── booking.php             # from server/public/booking.php
-└── sunny-band-private/             # outside every publicly served directory
-    ├── send-booking.php            # from server/send-booking.php
-    ├── rate-limit.php              # from server/rate-limit.php
-    ├── composer.json               # from server/composer.json
-    ├── composer.lock               # from server/composer.lock
-    ├── vendor/                     # complete locked Composer dependencies
-    ├── config.local.php            # create privately on the host
-    └── storage/                    # writable by the PHP worker
+/
+├── sunny-band-private/             # outside every publicly served directory
+│   ├── send-booking.php            # from server/send-booking.php
+│   ├── rate-limit.php              # from server/rate-limit.php
+│   ├── vendor/                     # complete locked Composer dependencies
+│   ├── config.local.php            # private production configuration
+│   └── storage/                    # writable by the PHP worker
+└── www/
+    └── sunny-family-band.from-split.com/  # document root
+        ├── ...all contents of out/...
+        └── api/
+            └── booking.php         # from server/public/booking.php
 ```
 
-The production handler resolves the private directory as
-`dirname(__DIR__, 2) . '/sunny-band-private'`: it must be a sibling of the
-actual document root. Check the real filesystem path for add-on domains;
-do not assume the provider uses `/home/ACCOUNT/public_html`. PHP `open_basedir`
-restrictions must allow access to the private sibling. Keep the same-domain
-URL `/api/booking.php`; there is no CORS or Next.js proxy requirement.
+Upload the static export to `www/sunny-family-band.from-split.com/` and the
+handler to its `api/booking.php`. The production handler resolves the private
+directory as `dirname(__DIR__, 3) . '/sunny-band-private'`: from `api/`, it
+ascends through the domain directory and `www/` to their parent. The private
+directory is a sibling of `www/`, not of the domain's document root.
+FileZilla's `/` may represent the account root rather than the server's
+filesystem root; this relative directory structure must remain the same.
+PHP `open_basedir` restrictions must allow access to the private directory.
+The local `cli-server` branch still loads private files from `server/`.
+Keep the same-domain URL `/api/booking.php`; there is no CORS or Next.js proxy
+requirement. For this path fix, replace only the deployed handler; preserve
+the existing private SMTP configuration, dependencies and storage.
 
 Install dependencies from `server/composer.lock` in a deployment staging
 copy of `server/`, using `composer install --no-dev --prefer-dist
 --optimize-autoloader`, then upload its complete `vendor/` directory.
-Alternatively run that command in the private directory if Composer is
-available on the server. Do not run `composer update`. Composer is not
+Alternatively, for a fresh deployment, copy `server/composer.json` and
+`server/composer.lock` to the private directory and run that command there
+if Composer is available on the server. Do not run `composer update`. Composer is not
 required on the host when a complete vendor directory is uploaded.
 Do not upload `test-mail.php`, local storage records, or development files.
 
